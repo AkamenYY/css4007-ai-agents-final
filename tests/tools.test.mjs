@@ -31,7 +31,9 @@ test('getVideoStats sorts by views, likes and date and respects limit', () => {
   assert.deepEqual(getVideoStats({sort_by: 'views', limit: 2}, sample).videos.map(v => v.title), ['B', 'C']);
   assert.deepEqual(getVideoStats({sort_by: 'likes', limit: 3}, sample).videos.map(v => v.title), ['A', 'C', 'B']);
   assert.deepEqual(getVideoStats({sort_by: 'date', limit: 1}, sample).videos.map(v => v.title), ['B']);
-  assert.equal(getVideoStats({sort_by: 'views', limit: 10}, sample).videos.length, 3);
+  const all = getVideoStats({sort_by: 'views', limit: 10}, sample);
+  assert.equal(all.videos.length, 3);
+  assert.equal(all.total_videos, 3); // the model is told how many videos exist
   assert.deepEqual(getVideoStats({}, []).videos, []);
 });
 

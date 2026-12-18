@@ -17,6 +17,9 @@ Rules:
 - Never invent numbers. Statistics must come only from get_video_stats results.
 - If a tool returns an error, explain it to the user; do not make up a result.
 - General questions (what is CTR, video tips) need no tool: answer directly.
+- Only offer things your tools can actually do. The data has only titles, dates, views and likes:
+  there is NO subscriber, comment, CTR or revenue data, so never offer to look those up.
+- get_video_stats returns total_videos; never offer "more videos" than that, and say so if the user asked for more.
 - Keep answers short. Answer in the same language as the user.`;
 
 // 1. Tool definitions (JSON Schema) that are sent to the model.

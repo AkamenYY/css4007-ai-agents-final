@@ -41,7 +41,8 @@ export function getVideoStats({sort_by = 'views', limit = 3} = {}, videos = load
 
   const sorted = [...videos].sort((a, b) =>
     sort_by === 'date' ? b.date.localeCompare(a.date) : b[sort_by] - a[sort_by]);
-  return {sort_by, videos: sorted.slice(0, limit)};
+  // total_videos tells the model how many videos exist, so it does not offer "more" that is not there.
+  return {sort_by, total_videos: videos.length, videos: sorted.slice(0, limit)};
 }
 
 // Check a title with 4 simple rules. Returns {ok, problems}.
