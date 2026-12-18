@@ -10,9 +10,23 @@ ShortsPilot answers a Shorts creator's questions about their videos and checks t
 |---|---|
 | 10 | Proposal |
 | 11 | OpenAI adapter with retries/timeouts, CLI with first working request, adapter tests |
-| 12 | `data/videos.json`, `get_video_stats` and `check_title` functions, 3 titles as validated JSON, more tests |
+| 12 | `data/videos.json`, `get_video_stats` and `check_title` functions, 3 titles as validated JSON, more tests (committed late, 23 Nov) |
+| 13–15 | No development (fell behind schedule) |
+| 16 | **Agent**: both functions registered as LLM tools, model chooses the tool, argument validation, tool errors returned to the model, round limit, tool log; 8 agent tests |
 
-The functions become LLM-callable tools in weeks 13–14. No YouTube API key is needed.
+No YouTube API key is needed.
+
+### How the agent works
+
+```text
+question → OpenAI model (with 2 tool definitions)
+            ├─ answers directly (no tool needed)  → final answer
+            └─ asks for a tool + arguments
+                  → validateArgs (bad args / unknown tool → error, tool NOT run)
+                  → run tool (get_video_stats / check_title), log to logs/tool-calls.jsonl
+                  → result sent back to the model (role "tool") → model writes the answer
+            stops after 3 tool rounds
+```
 
 ### Setup
 
@@ -22,7 +36,9 @@ Requirements: Node.js 22+, an OpenAI API key. No npm packages are needed.
 git clone https://github.com/AkamenYY/css4007-ai-agents-final.git
 cd css4007-ai-agents-final
 cp .env.example .env        # then put your key and model into .env
-npm start -- "Give me 3 title ideas for a Roblox Short where a boss can't find his egg"
+npm start -- "Which 3 of my videos have the most views?"   # agent chooses get_video_stats
+npm start -- "Is this title ok: FREE ROBUX GIVEAWAY"      # agent chooses check_title
+npm start -- "What is CTR?"                               # no tool
 npm start -- titles "boss can't find his egg"   # 3 titles as validated JSON
 npm start -- stats views 3                      # top videos (no LLM needed)
 npm start -- check "FREE ROBUX #a #b #c #d"     # title rule check (no LLM needed)
@@ -42,12 +58,14 @@ LLM_MODEL=gpt-5-mini
 |---|---|
 | `src/model-client.mjs` | OpenAI Chat Completions adapter → `{text, toolCalls}`; retries on 429/5xx/timeouts (max 2), clear errors, never logs the key |
 | `src/assistant.mjs` | System prompt, input validation, first request |
-| `src/cli.mjs` | Command-line entry point, loads `.env` |
+| `src/agent.mjs` | **The agent**: tool definitions, `validateArgs`, `executeToolCall`, `logToolCall`, `runAgent` loop (max 3 tool rounds) |
+| `src/cli.mjs` | Command-line entry point, loads `.env`; default command runs the agent and prints which tools were used |
 | `src/tools.mjs` | `loadVideos`, `getVideoStats` (sort + limit), `checkTitle` (4 rules) |
 | `src/titles.mjs` | `suggestTitles`: model returns JSON with 3 titles, `parseTitles` validates it |
 | `data/videos.json` | Sample video data (synthetic numbers) |
 | `tests/tools.test.mjs` | Tests for data loading, stats, title rules and JSON output |
 | `tests/model-client.test.mjs` | Project tests with a mocked API |
+| `tests/agent.test.mjs` | Agent tests with a scripted fake model: tool selection, no-tool answer, bad args, unknown tool, tool failure, round limit |
 
 ### AI assistance statement
 
