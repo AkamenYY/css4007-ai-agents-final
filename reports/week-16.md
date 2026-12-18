@@ -14,12 +14,22 @@ Built the **tool-using agent** (`src/agent.mjs`), the core C-level requirement:
 - **CLI.** The default command now runs the agent and prints which tools were used, which serves as evidence of tool selection.
 - **8 agent tests** (`tests/agent.test.mjs`) with a scripted fake model. The suite has **31 tests, all passing**.
 - Checked the whole chain (real adapter → fake OpenAI server → agent): the tool-call message and tool result are in the correct OpenAI format.
+- **Live evaluation with the real model** (`gpt-4.1-mini`) on 10 requests: 8 pass, 2 partial, 0 fail. The model chose the correct tool or no tool every time and never invented numbers. Full table in [evaluation.md](evaluation.md).
+- **Fixed the problem found in evaluation:** the agent offered data it does not have (more videos, subscriber count). `get_video_stats` now returns `total_videos`, and the prompt lists the available data.
 
 ## Important Commits
 
 - Commit hash: `588b5aa`
 - Description: Agent with LLM tool selection, argument validation and tool logs
 - Link: https://github.com/AkamenYY/css4007-ai-agents-final/commit/588b5aa
+
+- Commit hash: `353ea22`
+- Description: Switch example model to gpt-4.1-mini (gpt-5-mini was shut down)
+- Link: https://github.com/AkamenYY/css4007-ai-agents-final/commit/353ea22
+
+- Commit hash: `645fb79`
+- Description: Fix agent offering data it does not have (found in live evaluation)
+- Link: https://github.com/AkamenYY/css4007-ai-agents-final/commit/645fb79
 
 ## Current Functionality
 
@@ -44,6 +54,8 @@ Also: `titles`, `stats` and `check` commands.
 - If a tool throws an exception, the whole program would crash.
 - A model could keep calling tools forever.
 - Tests must not depend on what a real model decides.
+- First live run: `404 The model gpt-5-mini has been deprecated`. OpenAI shut it down on 11 December.
+- Live evaluation showed the agent offering things no tool can do.
 
 ## Solutions
 
@@ -51,6 +63,8 @@ Also: `titles`, `stats` and `check` commands.
 - `executeToolCall` never throws: validation errors and exceptions become `{error}` results that the model can read and explain.
 - A round counter stops the loop after 3 tool rounds.
 - A scripted fake model returns fixed replies, so each test controls exactly which tool is "chosen".
+- The model name is in `.env`, so switching to `gpt-4.1-mini` needed no code change.
+- Gave the model more facts (`total_videos`) and clear limits in the prompt, instead of hoping it guesses.
 
 ## What I Learned
 
@@ -61,5 +75,5 @@ Also: `titles`, `stats` and `check` commands.
 
 ## Next Week
 
-- Run the agent with the real OpenAI model on 10 questions (tool and no-tool, bad input, missing data) and record the results.
-- Fix any problems found, write the final report, and prepare the demonstration and defense.
+- Re-run cases L7 and L10 to confirm the fix.
+- Write the final report, record the final commit hash, and prepare the demonstration and defense.
