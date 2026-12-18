@@ -49,7 +49,7 @@ npm test                    # runs without an API key (the model is mocked)
 
 ```text
 LLM_API_KEY=sk-...
-LLM_MODEL=gpt-5-mini
+LLM_MODEL=gpt-4.1-mini
 ```
 
 ### Project files

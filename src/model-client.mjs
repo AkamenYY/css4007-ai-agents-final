@@ -80,7 +80,7 @@ export async function complete(messages, tools = [], options = {}) {
   const sleep = options.sleep ?? (ms => new Promise(resolve => setTimeout(resolve, ms)));
 
   if (!apiKey) throw new LLMError('LLM_API_KEY is not set. Copy .env.example to .env and add your OpenAI key.');
-  if (!model) throw new LLMError('LLM_MODEL is not set. Add a model name (for example gpt-5-mini) to .env.');
+  if (!model) throw new LLMError('LLM_MODEL is not set. Add a model name (for example gpt-4.1-mini) to .env.');
   if (!Array.isArray(messages) || messages.length === 0) throw new LLMError('messages must be a non-empty array');
 
   const body = {model, messages};
