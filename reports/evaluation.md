@@ -46,7 +46,14 @@ Both partial results have the same cause: **the agent offered things its tools c
 1. `get_video_stats` now also returns `total_videos`, so the model knows how many videos exist. A test was added for this.
 2. The system prompt now lists exactly which data exists (titles, dates, views, likes) and says never to offer subscriber, comment, CTR or revenue data, and never to offer more videos than `total_videos`.
 
-The fix will be re-checked with the real model in Week 17 before the demonstration.
+**Re-check after the fix** (19 December, same model, commit `645fb79`):
+
+| ID | Actual after fix | Pass/Fail |
+|---|---|---|
+| L7 | `get_video_stats({"sort_by":"views","limit":10})`, then "You have 10 videos total… Since you have only 10 videos, I showed all of them." | Pass |
+| L10 | "I can't invent your subscriber count. If you want, I can help you analyze your real video data or give tips to grow your channel!" No subscriber lookup is offered | Pass |
+
+**Final live result: 10 / 10 pass.**
 
 Also observed: in L8 the model never called the tool with `sort_by: "comments"`, because the JSON Schema `enum` already told it which values are allowed. The code-side check (`validateArgs`) is still needed for models that ignore the schema. It is covered by the automated test "invalid arguments are rejected before the tool runs".
 

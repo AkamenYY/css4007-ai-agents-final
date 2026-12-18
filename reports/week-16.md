@@ -14,7 +14,7 @@ Built the **tool-using agent** (`src/agent.mjs`), the core C-level requirement:
 - **CLI.** The default command now runs the agent and prints which tools were used, which serves as evidence of tool selection.
 - **8 agent tests** (`tests/agent.test.mjs`) with a scripted fake model. The suite has **31 tests, all passing**.
 - Checked the whole chain (real adapter → fake OpenAI server → agent): the tool-call message and tool result are in the correct OpenAI format.
-- **Live evaluation with the real model** (`gpt-4.1-mini`) on 10 requests: 8 pass, 2 partial, 0 fail. The model chose the correct tool or no tool every time and never invented numbers. Full table in [evaluation.md](evaluation.md).
+- **Live evaluation with the real model** (`gpt-4.1-mini`) on 10 requests: 8 pass, 2 partial, 0 fail on the first run, and **10/10 after the fix**. The model chose the correct tool or no tool every time and never invented numbers. Full table in [evaluation.md](evaluation.md).
 - **Fixed the problem found in evaluation:** the agent offered data it does not have (more videos, subscriber count). `get_video_stats` now returns `total_videos`, and the prompt lists the available data.
 
 ## Important Commits
@@ -75,5 +75,4 @@ Also: `titles`, `stats` and `check` commands.
 
 ## Next Week
 
-- Re-run cases L7 and L10 to confirm the fix.
 - Write the final report, record the final commit hash, and prepare the demonstration and defense.
