@@ -1,9 +1,9 @@
 // Command-line entry point.
-//   npm start -- "your question"            ask the assistant
+//   npm start -- "your question"            agent: the model chooses a tool if needed
 //   npm start -- titles "video idea"        3 validated titles (JSON from the model)
 //   npm start -- stats views 3              top videos (no LLM)
 //   npm start -- check "title to check"     title rule check (no LLM)
-import {ask} from './assistant.mjs';
+import {runAgent} from './agent.mjs';
 import {suggestTitles} from './titles.mjs';
 import {getVideoStats, checkTitle} from './tools.mjs';
 
@@ -27,7 +27,12 @@ try {
   } else if (command === 'check') {
     console.log(JSON.stringify(checkTitle({title: rest.join(' ')}), null, 2));
   } else {
-    console.log(await ask(process.argv.slice(2).join(' ')));
+    const result = await runAgent(process.argv.slice(2).join(' '));
+    // Show which tools the model chose (evidence of tool selection).
+    for (const t of result.toolLog) {
+      console.log(`[tool] ${t.tool}(${JSON.stringify(t.args)}) → ${t.ok ? 'ok' : 'error: ' + t.error}`);
+    }
+    console.log(result.answer);
   }
 } catch (err) {
   console.error('Error: ' + err.message);
