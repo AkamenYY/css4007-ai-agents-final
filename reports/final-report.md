@@ -25,7 +25,7 @@ C-level requirements checklist:
 
 | # | Requirement | Where |
 |---|---|---|
-| 1 | D-level foundations: real LLM, prompts, structured output, output validation, API failure handling, ≥5 tests, documentation | `model-client.mjs`, `titles.mjs`, README, 31 tests |
+| 1 | D-level foundations: real LLM, prompts, structured output, output validation, API failure handling, ≥5 tests, documentation | `model-client.mjs`, `titles.mjs`, README, 33 tests |
 | 2 | ≥2 meaningful tools | `get_video_stats`, `check_title` (`src/tools.mjs`) |
 | 3 | Tools registered with the LLM | `TOOL_DEFINITIONS` (JSON Schema) in `src/agent.mjs`, sent on every request |
 | 4 | The LLM decides which tool to call | no keyword routing in code; live evidence below |
