@@ -12,7 +12,9 @@ ShortsPilot answers a Shorts creator's questions about their videos and checks t
 | 11 | OpenAI adapter with retries/timeouts, CLI with first working request, adapter tests |
 | 12 | `data/videos.json`, `get_video_stats` and `check_title` functions, 3 titles as validated JSON, more tests (committed late, 23 Nov) |
 | 13–15 | No development (fell behind schedule) |
-| 16 | **Agent**: both functions registered as LLM tools, model chooses the tool, argument validation, tool errors returned to the model, round limit, tool log; 8 agent tests |
+| 16 | **Agent**: both functions registered as LLM tools, model chooses the tool, argument validation, tool errors returned to the model, round limit, tool log; 8 agent tests; live evaluation 10/10 with `gpt-4.1-mini`; final report |
+
+Reports: [proposal](reports/proposal.md) · [evaluation](reports/evaluation.md) · [final report](reports/final-report.md) · weekly reports in `reports/`.
 
 No YouTube API key is needed.
 
@@ -57,7 +59,7 @@ LLM_MODEL=gpt-4.1-mini
 | File | What it does |
 |---|---|
 | `src/model-client.mjs` | OpenAI Chat Completions adapter → `{text, toolCalls}`; retries on 429/5xx/timeouts (max 2), clear errors, never logs the key |
-| `src/assistant.mjs` | System prompt, input validation, first request |
+| `src/assistant.mjs` | Week 11 first request without tools (kept for its tests; the CLI now uses the agent) |
 | `src/agent.mjs` | **The agent**: tool definitions, `validateArgs`, `executeToolCall`, `logToolCall`, `runAgent` loop (max 3 tool rounds) |
 | `src/cli.mjs` | Command-line entry point, loads `.env`; default command runs the agent and prints which tools were used |
 | `src/tools.mjs` | `loadVideos`, `getVideoStats` (sort + limit), `checkTitle` (4 rules) |
@@ -69,7 +71,12 @@ LLM_MODEL=gpt-4.1-mini
 
 ### AI assistance statement
 
-Claude (Anthropic) was used to help draft the proposal and generate the initial adapter, CLI and tests. I review, run and test all code, and I am responsible for understanding it.
+Claude (Anthropic) was used throughout: to plan and simplify the project, draft the proposal and reports, generate the code and tests, and analyse the live evaluation. Commits made with its help show "AkamenYY and claude". I ran the app with my own OpenAI key, ran the live evaluation and reviewed the code; I am responsible for understanding it. Details: [final report](reports/final-report.md#ai-assistance-disclosure).
+
+### Test results
+
+- `npm test`: 31 / 31 pass (no API key needed)
+- Live evaluation with the real model: 10 / 10 after one fix, see [evaluation.md](reports/evaluation.md)
 
 ---
 
