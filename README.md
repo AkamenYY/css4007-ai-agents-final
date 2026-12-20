@@ -13,7 +13,7 @@ ShortsPilot answers a Shorts creator's questions about their videos and checks t
 | 12 | `data/videos.json`, `get_video_stats` and `check_title` functions, 3 titles as validated JSON, more tests (committed late, 23 Nov) |
 | 13–15 | No development (fell behind schedule) |
 | 16 | **Agent**: both functions registered as LLM tools, model chooses the tool, argument validation, tool errors returned to the model, round limit, tool log; 8 agent tests; live evaluation 10/10 with `gpt-4.1-mini`; final report |
-| 17 | Final checks (31/31 tests), final submission, defense preparation |
+| 17 | Optional **real channel data** via YouTube Data API (`scripts/sync-youtube.mjs`), final checks (33/33 tests), final submission |
 
 Reports: [proposal](reports/proposal.md) · [evaluation](reports/evaluation.md) · [final report](reports/final-report.md) · weekly reports in `reports/`.
 
@@ -46,6 +46,10 @@ npm start -- titles "boss can't find his egg"   # 3 titles as validated JSON
 npm start -- stats views 3                      # top videos (no LLM needed)
 npm start -- check "FREE ROBUX #a #b #c #d"     # title rule check (no LLM needed)
 npm test                    # runs without an API key (the model is mocked)
+
+# optional: replace the demo data with your real channel's public stats
+# (.env: YOUTUBE_API_KEY, YOUTUBE_CHANNEL_ID)
+node scripts/sync-youtube.mjs
 ```
 
 `.env` example:
@@ -65,9 +69,11 @@ LLM_MODEL=gpt-4.1-mini
 | `src/cli.mjs` | Command-line entry point, loads `.env`; default command runs the agent and prints which tools were used |
 | `src/tools.mjs` | `loadVideos`, `getVideoStats` (sort + limit), `checkTitle` (4 rules) |
 | `src/titles.mjs` | `suggestTitles`: model returns JSON with 3 titles, `parseTitles` validates it |
-| `data/videos.json` | Sample video data (synthetic numbers) |
+| `data/videos.json` | Sample video data (synthetic numbers); `sync-youtube.mjs` can overwrite it locally with real data |
+| `scripts/sync-youtube.mjs` | Fetches the channel's newest 50 videos (title, date, views, likes) from the YouTube Data API: channel → uploads playlist → video statistics |
 | `tests/tools.test.mjs` | Tests for data loading, stats, title rules and JSON output |
 | `tests/model-client.test.mjs` | Project tests with a mocked API |
+| `tests/sync-youtube.test.mjs` | Sync script with a fake YouTube API: request chain, bad key, unknown channel |
 | `tests/agent.test.mjs` | Agent tests with a scripted fake model: tool selection, no-tool answer, bad args, unknown tool, tool failure, round limit |
 
 ### AI assistance statement
@@ -76,7 +82,7 @@ Claude (Anthropic) was used throughout: to plan and simplify the project, draft 
 
 ### Test results
 
-- `npm test`: 31 / 31 pass (no API key needed)
+- `npm test`: 33 / 33 pass (no API key needed)
 - Live evaluation with the real model: 10 / 10 after one fix, see [evaluation.md](reports/evaluation.md)
 
 ---

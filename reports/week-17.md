@@ -4,7 +4,8 @@
 
 Final submission and defense preparation (21 December 2026):
 
-- Final check of the repository: `npm test` gives **31 / 31 pass**, and `npm run validate` reports all reports complete.
+- **Real channel data (optional).** Added `scripts/sync-youtube.mjs`. With a YouTube Data API key it makes 3 requests (channel → uploads playlist → video statistics) and writes my channel's newest 50 videos to `data/videos.json`. The agent and tools did not change. Tested live on my Mac: "Saved 50 real videos", and the agent then answered from real data (top video "Baby Bosses vs Moms Hide & Seek", 13,583,977 views, which matches YouTube Studio). 2 tests with a fake YouTube API were added. Real data stays local; the repository keeps the demo file.
+- Final check of the repository: `npm test` gives **33 / 33 pass**, and `npm run validate` reports all reports complete.
 - Confirmed the final documentation: README (setup, how the agent works, test results, AI statement), [final report](final-report.md) with the C-level requirement checklist and tool selection evidence, and [evaluation report](evaluation.md) with the live results (10 / 10 after the fix).
 - Prepared the demonstration (4 commands: `get_video_stats`, `check_title`, no-tool answer, out-of-range limit) and the architecture explanation for the defense.
 - Prepared answers for the defense questions: tool selection, API failure handling, why arguments are validated in code, stopping conditions, what the agent stores, and the hardest problems.
@@ -12,10 +13,10 @@ Final submission and defense preparation (21 December 2026):
 ## Important Commits
 
 - Commit hash: the commit that adds this report is the **final commit**. Its hash is submitted together with the fork link (a commit cannot contain its own hash).
-- Description: Add Week 17 report — final submission
+- Description: Optional real channel data via YouTube Data API — final submission
 - Link: https://github.com/AkamenYY/css4007-ai-agents-final/commits/main
 
-Last functional code change: `645fb79` (fix found in live evaluation). Final report: `33822eb`.
+Earlier Week 17 commit: `650d95e` (week report). Last agent code change: `645fb79`.
 
 ## Current Functionality
 
@@ -25,7 +26,8 @@ The project is complete at level C:
 - Arguments are validated before execution. Unknown tools, broken JSON and tool exceptions are returned to the model as errors.
 - At most 3 tool rounds, and every tool call is logged in `logs/tool-calls.jsonl`.
 - Structured JSON title generation with validation, plus `stats` and `check` commands without the LLM.
-- 31 automated tests; live evaluation with `gpt-4.1-mini`: 10 / 10.
+- Optional real channel data: `node scripts/sync-youtube.mjs` loads the newest 50 videos of my channel.
+- 33 automated tests; live evaluation with `gpt-4.1-mini`: 10 / 10.
 
 ## Problems Encountered
 
@@ -45,4 +47,4 @@ The project is complete at level C:
 
 ## Next Week
 
-Not applicable: this is the final week. Possible future improvements: read real YouTube Studio CSV exports, add more title rules, and add a tool that suggests titles based on the best-performing videos.
+Not applicable: this is the final week. Possible future improvements: private analytics (CTR, retention, revenue) through OAuth and the YouTube Analytics API, more title rules, and add a tool that suggests titles based on the best-performing videos.

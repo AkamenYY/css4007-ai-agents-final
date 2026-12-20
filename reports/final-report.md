@@ -19,6 +19,7 @@ ShortsPilot is a command-line agent for a Roblox YouTube Shorts creator. It answ
 | No tool for general questions | `npm start -- "What is CTR on YouTube?"` |
 | Structured JSON output with validation | `npm start -- titles "boss can't find his egg"` |
 | Functions without the LLM | `npm start -- stats views 3`, `npm start -- check "..."` |
+| Real channel data (optional) | `node scripts/sync-youtube.mjs`, then ask the agent as usual |
 
 C-level requirements checklist:
 
@@ -34,7 +35,7 @@ C-level requirements checklist:
 | 8 | Requests without tools | "What is CTR?" answered with no tool call |
 | 9 | Tool arguments validated | `validateArgs`: types, allowed values, ranges, unknown fields |
 | 10 | Failed tools and missing data handled | unknown tool, broken JSON, exceptions → `{error}` back to the model; empty data returns a note |
-| 11 | ≥8 test cases | 31 tests (13 project test groups + agent tests) |
+| 11 | ≥8 test cases | 33 tests (adapter, tools, JSON output, agent, YouTube sync) |
 | 12 | Tool execution logs | `logs/tool-calls.jsonl` (time, tool, args, ok/error, duration) |
 
 ## Setup and Execution
@@ -49,7 +50,9 @@ cp .env.example .env          # Windows: copy .env.example .env
 #   LLM_API_KEY=sk-...
 #   LLM_MODEL=gpt-4.1-mini
 npm start -- "Which 3 of my videos have the most views?"
-npm test                      # 31 tests, no API key needed
+npm test                      # 33 tests, no API key needed
+# optional real data: add YOUTUBE_API_KEY and YOUTUBE_CHANNEL_ID to .env, then
+node scripts/sync-youtube.mjs
 ```
 
 ## Architecture and Decisions
@@ -81,6 +84,7 @@ Final answer  (stop: model answers without tools, or after 3 tool rounds)
 | `src/titles.mjs` | Structured output: `{"titles": [3]}` → `parseTitles` validation → rule check of each title |
 | `src/cli.mjs` | Commands; prints `[tool]` lines as evidence of tool selection |
 | `src/assistant.mjs` | Week 11 first request (no tools); kept for its tests |
+| `scripts/sync-youtube.mjs` | Optional: real public stats of my channel from the YouTube Data API → `data/videos.json` |
 
 Key decisions:
 
@@ -88,7 +92,7 @@ Key decisions:
 2. **Errors as data.** `executeToolCall` never throws: invalid arguments, unknown tools (for example `delete_channel`), broken JSON and tool exceptions become `{error: "..."}`. The model reads the error and explains it instead of the program crashing.
 3. **Bounded loop.** At most 3 rounds of tool calls, so a model that keeps calling tools cannot loop forever.
 4. **Deterministic tools.** Statistics and title rules are plain code, so they are exact and testable. Only the wording of the answer comes from the model.
-5. **JSON data instead of the YouTube API.** No OAuth or quotas; the project runs on any machine. The data is synthetic, so no private channel data is committed.
+5. **JSON file as the single data source.** The tools always read `data/videos.json`. The repository contains synthetic demo data, so it runs anywhere and no private data is committed. The optional `scripts/sync-youtube.mjs` fills the same file with my channel's real public stats (YouTube Data API key, no OAuth), so the agent code did not change when real data was added.
 6. **Model in `.env`.** When OpenAI shut down `gpt-5-mini` on 11 December 2026, switching to `gpt-4.1-mini` needed no code change.
 7. **No dependencies.** Built-in `fetch`, `node:test` and `process.loadEnvFile` only.
 
@@ -96,12 +100,12 @@ Key decisions:
 
 Full details: [evaluation.md](evaluation.md).
 
-- **Automated tests:** `npm test` gives 31 / 31 pass. They use a fake `fetch` or a scripted fake model, so they are free and repeatable. They cover: adapter parsing, retries, no key leak, data loading, sorting and limits, title rules, JSON output validation, tool selection → execution → result returned, no-tool answers, invalid arguments, unknown tool and broken JSON, failing tool, round limit.
+- **Automated tests:** `npm test` gives 33 / 33 pass. They use a fake `fetch` or a scripted fake model, so they are free and repeatable. They cover: adapter parsing, retries, no key leak, data loading, sorting and limits, title rules, JSON output validation, tool selection → execution → result returned, no-tool answers, invalid arguments, unknown tool and broken JSON, failing tool, round limit.
 - **Live evaluation** with `gpt-4.1-mini`, 10 requests (tool and no-tool, bad arguments, unsupported request, Russian, attempt to make it invent data): first run 8 pass, 2 partial, 0 fail; **10 / 10 after the fix**.
 - **Failure found and fixed:** the agent offered data it does not have ("more" videos, "check your real subscriber count"). Fix: `get_video_stats` returns `total_videos`, and the prompt lists exactly which data exists.
 
 Limitations:
-- Static JSON data with synthetic numbers and 4 fields; no live YouTube connection.
+- Only 4 fields per video. Real data covers the newest 50 videos and public stats only (no revenue or subscribers, which would need OAuth); it is refreshed by running the sync script, not live.
 - `check_title` has 4 rules and does not cover the whole YouTube spam policy.
 - Answer wording depends on the model; data and rule checks are deterministic.
 - Command-line interface only.
