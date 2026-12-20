@@ -13,6 +13,7 @@ ShortsPilot answers a Shorts creator's questions about their videos and checks t
 | 12 | `data/videos.json`, `get_video_stats` and `check_title` functions, 3 titles as validated JSON, more tests (committed late, 23 Nov) |
 | 13–15 | No development (fell behind schedule) |
 | 16 | **Agent**: both functions registered as LLM tools, model chooses the tool, argument validation, tool errors returned to the model, round limit, tool log; 8 agent tests; live evaluation 10/10 with `gpt-4.1-mini`; final report |
+| 17 | Final checks (31/31 tests), final submission, defense preparation |
 
 Reports: [proposal](reports/proposal.md) · [evaluation](reports/evaluation.md) · [final report](reports/final-report.md) · weekly reports in `reports/`.
 
